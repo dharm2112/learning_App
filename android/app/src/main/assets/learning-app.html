@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning World - Educational App for Kids</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Landing Page Styles */
+        .landing-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+        }
+
+        .app-title {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .start-button {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+            }
+            50% {
+                box-shadow: 0 15px 40px rgba(255, 107, 107, 0.5);
+            }
+            100% {
+                box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+            }
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Home Page Styles */
+        .home-page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 0.5rem;
+        }
+
+        .back-button {
+            padding: 10px 20px;
+            background: #74b9ff;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #0984e3;
+            transform: translateY(-2px);
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .modules-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .modules-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .module-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .module-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .module-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .module-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        /* Module specific colors */
+        .fruits { background: linear-gradient(135deg, #ff9a9e, #fad0c4); }
+        .vegetables { background: linear-gradient(135deg, #a8e6cf, #dcedc1); }
+        .animals { background: linear-gradient(135deg, #ffd3b6, #ffaaa5); }
+        .birds { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+        .colors { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
+        .shapes { background: linear-gradient(135deg, #a1c4fd, #c2e9fb); }
+        .vehicles { background: linear-gradient(135deg, #d299c2, #fef9d7); }
+
+        /* Sub Module Page Styles */
+        .sub-module-page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .items-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .items-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .item-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .item-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        /* Detail Page Styles */
+        .detail-page {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 0;
+            background: #f5f5f5;
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            padding: 20px 16px 12px 16px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .detail-back-button {
+            padding: 8px 16px;
+            background: #74b9ff;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            min-width: 60px;
+        }
+
+        .detail-back-button:hover {
+            background: #0984e3;
+            transform: translateY(-1px);
+        }
+
+        .detail-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3436;
+            flex: 1;
+            text-align: center;
+            margin: 0;
+        }
+
+        .model-card {
+            margin: 16px;
+            padding: 12px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            background: white;
+            height: 60vh;
+        }
+
+        .model-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 12px;
+        }
+
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 60vh;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            border-radius: 12px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .model-info {
+            margin-top: auto;
+            margin: 0 16px 16px 16px;
+            padding: 16px;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .info-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d3436;
+            margin: 0 0 12px 0;
+        }
+
+        .info-text {
+            font-size: 1rem;
+            color: '#636e72';
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .voice-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px 20px;
+            margin-top: 12px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .voice-button:hover {
+            background: '#45a049';
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .voice-button:active {
+            transform: translateY(0);
+        }
+
+        .voice-button.speaking {
+            background: '#ff9800';
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+            }
+            50% {
+                box-shadow: 0 6px 20px rgba(255, 152, 0, 0.5);
+            }
+            100% {
+                box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div class="landing-page" id="landingPage">
+        <h1 class="app-title">🌟 Learning World 🌟</h1>
+        <button class="start-button" onclick="showHomePage()">Start Learning</button>
+    </div>
+
+    <!-- Home Page -->
+    <div class="home-page" id="homePage">
+        <div class="page-header">
+            <button class="back-button" onclick="showLandingPage()">← Back</button>
+            <h1 class="page-title">Choose a Category</h1>
+        </div>
+        <div class="modules-grid">
+            <div class="module-card fruits" onclick="showSubModule('fruits')">
+                <div class="module-icon">🍎</div>
+                <div class="module-title">Fruits</div>
+            </div>
+            <div class="module-card vegetables" onclick="showSubModule('vegetables')">
+                <div class="module-icon">🥕</div>
+                <div class="module-title">Vegetables</div>
+            </div>
+            <div class="module-card animals" onclick="showSubModule('animals')">
+                <div class="module-icon">🦁</div>
+                <div class="module-title">Animals</div>
+            </div>
+            <div class="module-card birds" onclick="showSubModule('birds')">
+                <div class="module-icon">🦜</div>
+                <div class="module-title">Birds</div>
+            </div>
+            <div class="module-card colors" onclick="showSubModule('colors')">
+                <div class="module-icon">🎨</div>
+                <div class="module-title">Colors</div>
+            </div>
+            <div class="module-card shapes" onclick="showSubModule('shapes')">
+                <div class="module-icon">⭕</div>
+                <div class="module-title">Shapes</div>
+            </div>
+            <div class="module-card vehicles" onclick="showSubModule('vehicles')">
+                <div class="module-icon">🚗</div>
+                <div class="module-title">Vehicles</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sub Module Page -->
+    <div class="sub-module-page" id="subModulePage">
+        <div class="page-header">
+            <button class="back-button" onclick="showHomePage()">← Back</button>
+            <h1 class="page-title" id="subModuleTitle">Category</h1>
+        </div>
+        <div class="items-grid" id="itemsGrid">
+            <!-- Items will be dynamically loaded here -->
+        </div>
+    </div>
+
+    <!-- Detail Page -->
+    <div class="detail-page" id="detailPage">
+        <div class="detail-header">
+            <button class="detail-back-button" onclick="showSubModule(currentModule)">← Back</button>
+            <h1 class="detail-title" id="detailTitle">Object Name</h1>
+        </div>
+        
+        <div class="model-card">
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+            </div>
+            <iframe 
+                class="model-iframe" 
+                id="modelIframe"
+                title="3D Model Viewer"
+                frameborder="0"
+                allowfullscreen
+                allow="autoplay; fullscreen; xr-spatial-tracking"
+                style="display: none;">
+            </iframe>
+        </div>
+        
+        <div class="model-info">
+            <h2 class="info-title" id="infoTitle">About this Object</h2>
+            <p class="info-text" id="infoText">Learn more about this amazing object!</p>
+            <button class="voice-button" id="voiceButton" onclick="speakDescription()">
+                🔊 Listen
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Module data with Sketchfab model IDs
+        const moduleData = {
+            fruits: [
+                { name: 'Apple', emoji: '🍎', modelId: '7306582923d5481bab4dd8844051e502', info: 'Apples are sweet and crunchy fruits. They grow on trees. Apples can be red, green, or yellow. They are healthy and good for our body. Eating apples helps us stay strong and active.' },
+                { name: 'Banana', emoji: '🍌', modelId: '3739bfcdf2474db986f95ec389f49739', info: 'Bananas are long, yellow fruits that are rich in potassium. They are one of the most popular fruits worldwide.' },
+                { name: 'Mango', emoji: '🥭', modelId: 'c0c60e60566d4fad83b8118962f83936', info: 'Mangoes are tropical fruits known for their sweet, juicy flesh and golden color. They are called the king of fruits.' },
+                { name: 'Orange', emoji: '🍊', modelId: 'cbdf758f21924c168c1c3da1afed9754', info: 'Oranges are citrus fruits packed with vitamin C. They have bright orange skin and sweet, tangy juice.' },
+                { name: 'Grapes', emoji: '🍇', modelId: '2d225287a77a4a8397bfb511d5ed8d18', info: 'Grapes are small, round fruits that grow in bunches on vines. They can be green, red, or purple.' },
+                { name: 'Pineapple', emoji: '🍍', modelId: '3debe241ac7e401aa36ae944daa1708e', info: 'Pineapples are tropical fruits with spiky skin and sweet, yellow flesh. They are rich in enzymes and vitamins.' },
+                { name: 'Strawberry', emoji: '🍓', modelId: 'dd6a424807614544835c8cc4529d6f0d', info: 'Strawberries are red, heart-shaped fruits with tiny seeds on the outside. They are sweet and juicy.' },
+                { name: 'Watermelon', emoji: '🍉', modelId: '83f6af2628494e0384a995fcc7815240', info: 'Watermelons are large, juicy fruits with green striped skin and red, watery flesh. Perfect for summer!' },
+                { name: 'Papaya', emoji: '🍈', modelId: 'a5d253b0abfd445a8013f58cd001ee97', info: 'Papayas are tropical fruits with orange flesh and black seeds. They are rich in vitamins and digestive enzymes.' },
+                { name: 'Guava', emoji: '🍐', modelId: '81e236ac2bf341b385923c68cc08d15b', info: 'Guavas are tropical fruits with green skin and pink or white flesh. They have more vitamin C than oranges!' }
+            ],
+            vegetables: [
+                { name: 'Carrot', emoji: '🥕', modelId: '58d1b7b817124904a831def938be3b0b', info: 'Carrots are orange root vegetables rich in vitamin A. They help improve vision and are great for snacks.' },
+                { name: 'Potato', emoji: '🥔', modelId: '0f4be86441694633b42c764a4574fd41', info: 'Potatoes are starchy vegetables that can be cooked in many ways. They are a staple food around the world.' },
+                { name: 'Tomato', emoji: '🍅', modelId: '201d42a9e5e54f1b836eff39a892ed88', info: 'Tomatoes are red fruits often used as vegetables. They are rich in lycopene and vitamin C.' },
+                { name: 'Onion', emoji: '🧅', modelId: '2e546b2c6a4c4e698fa203c7302ea3a6', info: 'Onions are bulb vegetables with layers of papery skin. They add flavor to dishes and have many health benefits.' },
+                { name: 'Brinjal', emoji: '🍆', modelId: 'fb8ce6ab87d74000b96eaceddb69fcd1', info: 'Brinjal (eggplant) is a purple vegetable used in many cuisines. It has a unique texture and mild flavor.' },
+                { name: 'Cabbage', emoji: '🥬', modelId: 'a2ce58a7c4a64a42bfb13af2350d18db', info: 'Cabbage is a leafy green vegetable that grows in a tight head. It is used in salads, soups, and stir-fries.' },
+                { name: 'Spinach', emoji: '🥬', modelId: '2def7f9fd64548ad8351c753da1e10c9', info: 'Spinach is a leafy green vegetable rich in iron and vitamins. It is great for salads and cooked dishes.' },
+                { name: 'Peas', emoji: '🟢', modelId: 'c21fb364c1c0438aabada9fba81cf564', info: 'Peas are small green seeds that grow in pods. They are sweet and nutritious, perfect for many dishes.' },
+                { name: 'Corn', emoji: '🌽', modelId: '3205e25c61934f1d9d3abb5db2a37d9d', info: 'Corn is a grain with yellow kernels on a cob. It is eaten as a vegetable and is very popular worldwide.' },
+                { name: 'Broccoli', emoji: '🥦', modelId: '8c6f607b7f7b403199b74f9b631922a8', info: 'Broccoli is a green vegetable with a tree-like shape. It is packed with vitamins and minerals.' }
+            ],
+            animals: [
+                { name: 'Lion', emoji: '🦁', modelId: '6c47a31a7ad74b19981f27917fbd8a53', info: 'Lions are large cats known as the king of the jungle. They have majestic manes and live in prides.' },
+                { name: 'Tiger', emoji: '🐅', modelId: '2472faceb5f74008a2ac1322202ec585', info: 'Tigers are big cats with orange fur and black stripes. They are excellent swimmers and hunters.' },
+                { name: 'Elephant', emoji: '🐘', modelId: '78ce17c0b1f84563967bfbd3fc68d85c', info: 'Elephants are the largest land animals. They have trunks, big ears, and excellent memory.' },
+                { name: 'Dog', emoji: '🐕', modelId: 'e395f26615ca445ab32f01ded17ff3bf', info: 'Dogs are loyal pets known as man\'s best friend. They come in many breeds and sizes.' },
+                { name: 'Cat', emoji: '🐈', modelId: 'ddf80c6ba168449682c9de3939d8fd18', info: 'Cats are independent pets that are great hunters. They are known for their agility and purring.' },
+                { name: 'Horse', emoji: '🐴', modelId: 'bc691d16cf744d6490c9f1a97aa1bbf3', info: 'Horses are strong, fast animals used for riding and work. They have been human companions for thousands of years.' },
+                { name: 'Cow', emoji: '🐄', modelId: '99d333e3b4e4470a8d7d38436489c001', info: 'Cows are farm animals that give us milk and meat. They are gentle and live in herds.' },
+                { name: 'Monkey', emoji: '🐵', modelId: '50e4b1da03494429b1265fc095f2c530', info: 'Monkeys are playful primates that live in trees. They are intelligent and very social animals.' },
+                { name: 'Bear', emoji: '🐻', modelId: '8cec0e6615574edf9ffd4ef45338e0da', info: 'Bears are large mammals that can stand on two legs. They hibernate in winter and love honey.' },
+                { name: 'Deer', emoji: '🦌', modelId: '29b42ccfdb494968ae9dfa5a8cef0e79', info: 'Deer are graceful animals with antlers. They are fast runners and live in forests.' }
+            ],
+            birds: [
+                { name: 'Parrot', emoji: '🦜', modelId: '92e36afa506e492eabc12b6fd34c45c9', info: 'Parrots are colorful birds that can mimic human speech. They are intelligent and social.' },
+                { name: 'Eagle', emoji: '🦅', modelId: '707fff56fc93437c81c12674b4736f92', info: 'Eagles are powerful birds of prey with excellent eyesight. They are symbols of strength and freedom.' },
+                { name: 'Owl', emoji: '🦉', modelId: 'cc55d47eda3e4e90b246b35276b480aa', info: 'Owls are nocturnal birds that can turn their heads almost all the way around. They are excellent hunters.' },
+                { name: 'Penguin', emoji: '🐧', modelId: '76f67a2fcbd44135bb11dd044ab4d4fb', info: 'Penguins are flightless birds that are excellent swimmers. They live in cold climates and waddle when they walk.' },
+                { name: 'Peacock', emoji: '🦚', modelId: '77ebfe2aa4084e239bebb760bc848363', info: 'Peacocks are known for their beautiful tail feathers. Only males have the spectacular display.' },
+                { name: 'Sparrow', emoji: '🐦', modelId: '66a488ab51894f43aca25d2838216619', info: 'Sparrows are small, common birds found worldwide. They are social and eat seeds and insects.' },
+                { name: 'Swan', emoji: '🦢', modelId: '041e5f20ed774d658e26062a15e421e0', info: 'Swans are elegant white birds that mate for life. They are excellent swimmers and can fly.' },
+                { name: 'Flamingo', emoji: '🦩', modelId: 'b363f8f4f7394ddb9d5b3a337f2f7fc7', info: 'Flamingos are pink birds that stand on one leg. They get their color from the food they eat.' },
+                { name: 'Duck', emoji: '🦆', modelId: '1ef90928c6994bb28d8069069dd5adce', info: 'Ducks are water birds with webbed feet. They can swim, fly, and walk on land.' },
+                { name: 'Crow', emoji: '🐦‍⬛', modelId: 'd5a9b0df4da3493688b63ce42c8a83e2', info: 'Crows are intelligent black birds that can use tools. They are very social and have good memories.' }
+            ],
+            colors: [
+                { name: 'Red', emoji: '🔴', modelId: 'dc5a0c0c439942d58d038a10d7064c91', info: 'Red is the color of passion, love, and energy. It is also the color of stop signs and fire trucks.' },
+                { name: 'Blue', emoji: '🔵', modelId: '9fd977075be94764acd332e4aceca29c', info: 'Blue is the color of the sky and ocean. It represents calmness and trust.' },
+                { name: 'Green', emoji: '🟢', modelId: 'dc55e5313054433d8af7c4888f2f66c2', info: 'Green is the color of nature and growth. It represents harmony and freshness.' },
+                { name: 'Yellow', emoji: '🟡', modelId: 'zbfpTyuC5zKAxaTTso5EUfH701g', info: 'Yellow is the color of sunshine and happiness. It represents joy and energy.' },
+                { name: 'Orange', emoji: '🟠', modelId: 'a9d71a86a8344606be0e512669b4acc5', info: 'Orange is the color of creativity and enthusiasm. It is a mix of red and yellow.' },
+                { name: 'Purple', emoji: '🟣', modelId: '0dac26b734334ae6bbd6ed1bad985846', info: 'Purple is the color of royalty and luxury. It is associated with wisdom and dignity.' },
+                { name: 'Pink', emoji: '🩷', modelId: '4c0e447ff84542f5a1e2b6af98bc4617', info: 'Pink is the color of love and compassion. It is often associated with femininity.' },
+                { name: 'Brown', emoji: '🟤', modelId: 'fce62985f84a41b0a5093117ba650bf1', info: 'Brown is the color of earth and wood. It represents stability and reliability.' },
+                { name: 'Black', emoji: '⚫', modelId: '30c33a45cdfe45afb5a5462e63dc5cb5', info: 'Black is the color of power and elegance. It is the darkest color.' },
+                { name: 'White', emoji: '⚪', modelId: '21998befc81b4cf88e494b051bb2b1db', info: 'White is the color of purity and innocence. It represents cleanliness and simplicity.' }
+            ],
+            shapes: [
+                { name: 'Circle', emoji: '⭕', modelId: '28d64d2115b04ee5ab7d9d0f013701af', info: 'A circle is a round shape with no corners. It has infinite lines of symmetry.' },
+                { name: 'Square', emoji: '⬜', modelId: '6330cc0bdeea4fa8a1ac9342a4bb265e', info: 'A square has four equal sides and four right angles. It is a type of rectangle.' },
+                { name: 'Triangle', emoji: '🔺', modelId: 'bc1347f9a1ca4f7d9d365593f907f1bf', info: 'A triangle has three sides and three angles. It is the strongest shape in construction.' },
+                { name: 'Rectangle', emoji: '▬', modelId: '4cdf970a315c47e6957ab8f7f05b5e38', info: 'A rectangle has four sides with opposite sides equal. It has four right angles.' },
+                { name: 'Star', emoji: '⭐', modelId: '5296c3fcf6c24e99a07de7cc77cb1209', info: 'A star has points that radiate from a center. Stars are often used to represent excellence.' },
+                { name: 'Heart', emoji: '❤️', modelId: '6f815b9822dc479eae0a17b8dcab9c75', info: 'A heart shape represents love and affection. It has two rounded tops and a point at the bottom.' },
+                { name: 'Diamond', emoji: '♦️', modelId: 'a4faa63457fb4db3ae7381db8be7d822', info: 'A diamond has four equal sides and looks like a tilted square. It is also a precious gem.' },
+                { name: 'Oval', emoji: '⬭', modelId: '1021b36999684deab4c2b77a8fc76ec9', info: 'An oval is like a stretched circle. It has no corners and is egg-shaped.' },
+                { name: 'Hexagon', emoji: '⬡', modelId: 'a62a691523564c659673a4147b1212af', info: 'A hexagon has six equal sides. Honeycombs are made of hexagons.' },
+                { name: 'Arrow', emoji: '➡️', modelId: 'b180f7cb66c84801b52d6d2985a6eca1', info: 'An arrow points in a direction. It is used to show movement or indicate something.' }
+            ],
+            vehicles: [
+                { name: 'Car', emoji: '🚗', modelId: 'd01b254483794de3819786d93e0e1ebf', info: 'Cars are four-wheeled vehicles used for transportation. Most cars run on gasoline or electricity.' },
+                { name: 'Bus', emoji: '🚌', modelId: 'cf2dd11a405546baa8a8f14d8d5da0bc', info: 'Buses are large vehicles that carry many passengers. They are used for public transportation.' },
+                { name: 'Train', emoji: '🚂', modelId: 'fbf69610cea1411cae1c2eec5288839d', info: 'Trains run on tracks and carry many passengers or goods. They are an efficient way to travel long distances.' },
+                { name: 'Airplane', emoji: '✈️', modelId: '02c4fa44604243c2bb48db64506a39af', info: 'Airplanes fly in the sky and can travel very fast. They are used for long-distance travel.' },
+                { name: 'Bicycle', emoji: '🚲', modelId: 'da54c239e58a41b0b04c0b3f52d33302', info: 'Bicycles have two wheels and are powered by pedaling. They are good for exercise and the environment.' },
+                { name: 'Motorcycle', emoji: '🏍️', modelId: '77922f619f0c4f2e82ee2b9b26895a96', info: 'Motorcycles are two-wheeled vehicles with engines. They are fast and agile.' },
+                { name: 'Boat', emoji: '🚤', modelId: 'cbb811fcff61474797a11d2cc56a1d97', info: 'Boats travel on water. They can be small fishing boats or large cruise ships.' },
+                { name: 'Truck', emoji: '🚚', modelId: 'c49f06353e56498bb4b50892d9e04d76', info: 'Trucks are large vehicles used to transport goods. They can carry heavy loads.' },
+                { name: 'Helicopter', emoji: '🚁', modelId: 'aaa0f861e8784f449ccc47ed0864b3b4', info: 'Helicopters can fly straight up and down. They have spinning blades on top.' },
+                { name: 'Rocket', emoji: '🚀', modelId: '60f407824484476f83d70608912e87dc', info: 'Rockets travel to space. They use powerful engines to overcome Earth\'s gravity.' }
+            ]
+        };
+
+        // Global variable to track current module
+        let currentModule = '';
+        let currentSpeech = null;
+
+        // Text-to-Speech function
+        function speakDescription() {
+            const infoText = document.getElementById('infoText').textContent;
+            const voiceButton = document.getElementById('voiceButton');
+            
+            // Stop any ongoing speech
+            if (currentSpeech) {
+                window.speechSynthesis.cancel();
+                currentSpeech = null;
+                voiceButton.classList.remove('speaking');
+                voiceButton.textContent = '🔊 Listen';
+                return;
+            }
+            
+            // Start new speech
+            if ('speechSynthesis' in window) {
+                currentSpeech = new SpeechSynthesisUtterance(infoText);
+                currentSpeech.rate = 0.9;
+                currentSpeech.lang = 'en-US';
+                
+                currentSpeech.onstart = function() {
+                    voiceButton.classList.add('speaking');
+                    voiceButton.textContent = '⏸️ Stop';
+                };
+                
+                currentSpeech.onend = function() {
+                    voiceButton.classList.remove('speaking');
+                    voiceButton.textContent = '🔊 Listen';
+                    currentSpeech = null;
+                };
+                
+                currentSpeech.onerror = function() {
+                    voiceButton.classList.remove('speaking');
+                    voiceButton.textContent = '🔊 Listen';
+                    currentSpeech = null;
+                };
+                
+                window.speechSynthesis.speak(currentSpeech);
+            } else {
+                alert('Speech synthesis is not supported in your browser.');
+            }
+        }
+
+        // Navigation functions
+        function showLandingPage() {
+            document.getElementById('landingPage').style.display = 'flex';
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('subModulePage').style.display = 'none';
+            document.getElementById('detailPage').style.display = 'none';
+        }
+
+        function showHomePage() {
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('subModulePage').style.display = 'none';
+            document.getElementById('detailPage').style.display = 'none';
+        }
+
+        function showSubModule(moduleName) {
+            currentModule = moduleName;
+            const data = moduleData[moduleName];
+            const title = moduleName.split('-').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+            
+            document.getElementById('subModuleTitle').textContent = title;
+            
+            const itemsGrid = document.getElementById('itemsGrid');
+            itemsGrid.innerHTML = '';
+            
+            data.forEach(item => {
+                const itemCard = document.createElement('div');
+                itemCard.className = 'item-card';
+                itemCard.innerHTML = `
+                    <div class="item-image">${item.emoji}</div>
+                    <div class="item-name">${item.name}</div>
+                `;
+                
+                // Add click animation and navigation to detail page
+                itemCard.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                    
+                    // Navigate to detail page
+                    showDetailPage(item);
+                });
+                
+                itemsGrid.appendChild(itemCard);
+            });
+            
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('detailPage').style.display = 'none';
+            document.getElementById('subModulePage').style.display = 'block';
+        }
+
+        function showDetailPage(item) {
+            // Set title and info
+            document.getElementById('detailTitle').textContent = item.name;
+            document.getElementById('infoTitle').textContent = `About ${item.name}`;
+            document.getElementById('infoText').textContent = item.info;
+            
+            // Show loading spinner
+            document.getElementById('loadingSpinner').style.display = 'flex';
+            document.getElementById('modelIframe').style.display = 'none';
+            
+            // Build Sketchfab embed URL
+            const embedUrl = `https://sketchfab.com/models/${item.modelId}/embed?autospin=1&autostart=1&ui_controls=0&ui_infos=0&ui_watermark=0&ui_annotations=0`;
+            
+            // Set iframe source
+            const iframe = document.getElementById('modelIframe');
+            iframe.src = embedUrl;
+            
+            // Hide spinner and show iframe when loaded
+            iframe.onload = function() {
+                setTimeout(() => {
+                    document.getElementById('loadingSpinner').style.display = 'none';
+                    document.getElementById('modelIframe').style.display = 'block';
+                }, 1000); // Small delay to ensure model is loaded
+            };
+            
+            iframe.onerror = function() {
+                document.getElementById('loadingSpinner').innerHTML = `
+                    <div style="text-align: center; color: white;">
+                        <div style="font-size: 3rem; margin-bottom: 10px;">⚠️</div>
+                        <div>3D Model Not Available</div>
+                        <div style="font-size: 0.9rem; opacity: 0.8;">Please check back later</div>
+                    </div>
+                `;
+            };
+            
+            // Navigate to detail page
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('subModulePage').style.display = 'none';
+            document.getElementById('detailPage').style.display = 'block';
+        }
+
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add ripple effect to buttons
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    ripple.style.position = 'absolute';
+                    ripple.style.borderRadius = '50%';
+                    ripple.style.background = 'rgba(255,255,255,0.5)';
+                    ripple.style.width = ripple.style.height = '40px';
+                    ripple.style.top = (e.clientY - this.offsetTop - 20) + 'px';
+                    ripple.style.left = (e.clientX - this.offsetLeft - 20) + 'px';
+                    ripple.style.animation = 'ripple 0.6s ease-out';
+                    ripple.style.pointerEvents = 'none';
+                    
+                    this.style.position = 'relative';
+                    this.style.overflow = 'hidden';
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+        });
+
+        // Add ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
